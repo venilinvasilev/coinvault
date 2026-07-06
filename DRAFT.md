@@ -1,0 +1,43 @@
+Resolved decisions:
+
+- A Note has `id`, `title`, `content`, `createdAt`, and `updatedAt`.
+- Creating a Note requires both `title` and `content`.
+- Updating a Note may change `title`, `content`, or both, and should refresh `updatedAt`.
+- Validation trims `title` and `content`.
+- Creating a Note rejects missing, empty, or non-string `title`/`content` values with `400 Bad Request`.
+- `title` is limited to 120 characters after trimming.
+- `content` is limited to 5,000 characters after trimming.
+- Updating a Note allows partial updates to `title`, `content`, or both.
+- Updating a Note rejects requests with neither `title` nor `content` using `400 Bad Request`.
+- Updating a Note validates each provided field with the same trim, type, empty-value, and length rules used at creation.
+- Note IDs are UUID strings generated with the existing `uuid` dependency.
+- Note IDs are opaque API values; do not pre-validate UUID format before lookup.
+- `GET /notes/:id`, `PUT /notes/:id`, and `DELETE /notes/:id` return `404 Not Found` when no Note matches the provided ID.
+- Successful responses follow the existing backend JSON envelope style: `{ success: true, ... }`.
+- Successful responses use `note` for a single Note and `notes` for a collection.
+- `DELETE /notes/:id` returns only `{ success: true }` on success.
+- `POST /notes` returns `201 Created` on success.
+- `GET /notes`, `GET /notes/:id`, `PUT /notes/:id`, and `DELETE /notes/:id` return `200 OK` on success.
+- Notes endpoints are public and do not use the existing authentication middleware.
+- Notes implementation follows the existing backend route/controller hierarchy.
+- Add `backend/routes/noteRoute.js` and `backend/controllers/noteController.js`.
+- Mount the Notes route in `backend/app.js`.
+- To match existing router style, define the concrete public paths in `backend/routes/noteRoute.js`: `/notes` and `/notes/:id`.
+- Do not change `backend/index.js` or backend startup behavior.
+- Keep the in-memory Notes collection inside the Notes controller module instead of introducing a separate service/store layer.
+- Unknown request fields are ignored; only `title` and `content` are persisted on Notes.
+- Notes validation errors return `400 Bad Request` with `{ success: false, message }`.
+- Missing Notes return `404 Not Found` with `{ success: false, message }`.
+- Use stable Notes error messages: `Title is required`, `Content is required`, `Title or content is required`, `Title must be 120 characters or less`, `Content must be 5000 characters or less`, and `Note not found`.
+- Notes controllers return error JSON directly rather than using `ErrorHandler`, because the app does not currently register final error middleware.
+- Wrap exported Notes controller handlers with the existing `asyncErrorHandler` for controller consistency, while still returning expected validation and not-found errors directly as JSON.
+- Add focused API tests through the Express app for all five Notes endpoints.
+- Tests should cover happy paths, validation failures, and missing-note `404` behavior without becoming exhaustive.
+- Tests should assert representative error messages without exhaustively snapshotting every possible validation string.
+- Export an underscored test helper from the Notes controller, such as `_resetNotesForTests`, so tests can clear the in-memory Notes collection in `beforeEach`.
+- Introduce Jest and Supertest for backend API tests.
+- Scope the test command/pattern to backend tests so it does not affect the Next.js frontend.
+- Do not add a frontend page for Notes; JSON API responses and automated tests are enough for this backend task.
+- Do not add extra console logging for Notes CRUD operations.
+- Notes are stored in memory only and reset when the backend process restarts.
+- `GET /notes` returns Notes in insertion order, oldest first.
